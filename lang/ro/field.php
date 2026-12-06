@@ -98,6 +98,7 @@ return [
     'intervention_name' => 'Nume intervenție',
     'interventions' => 'Intervenții',
     'last_name' => 'Nume',
+    'last_service_added_at' => 'Ultimul serviciu adăugat',
     'location' => 'Locație',
     'mediator' => 'Mediator',
     'monitoring_recommendations' => 'Elemente de monitorizare / Acțiuni recomandate',
