@@ -20,7 +20,7 @@ class BeneficiariesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->withLocation())
+            ->modifyQueryUsing(fn (Builder $query) => $query->withLocation()->withLastServiceAddedAt())
             ->columns([
                 TextColumn::make('id')
                     ->label(__('field.id'))
@@ -85,6 +85,12 @@ class BeneficiariesTable
                     ->hidden(fn () => auth()->user()->isMediator())
                     ->toggleable()
                     ->sortable(),
+
+                TextColumn::make('last_service_added_at')
+                    ->label(__('field.last_service_added_at'))
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -112,6 +118,6 @@ class BeneficiariesTable
                 ViewAction::make()
                     ->iconButton(),
             ])
-            ->defaultSort('id', 'desc');
+            ->defaultSort('last_service_added_at', 'desc');
     }
 }
