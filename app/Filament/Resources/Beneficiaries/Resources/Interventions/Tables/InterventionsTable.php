@@ -26,6 +26,7 @@ class InterventionsTable
             ->modifyQueryUsing(function (Builder $query): Builder {
                 return $query
                     ->whereRoot()
+                    ->withLastServiceAddedAt()
                     ->withCount([
                         'interventions',
                         'interventions as realized_interventions_count' => fn (Builder $query) => $query->onlyRealized(),
@@ -60,6 +61,12 @@ class InterventionsTable
                 TextColumn::make('services')
                     ->label(__('field.services_realized'))
                     ->alignEnd(),
+
+                TextColumn::make('last_service_added_at')
+                    ->label(__('field.last_service_added_at'))
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('type')
@@ -122,6 +129,6 @@ class InterventionsTable
                     ->hidden(fn (Page $livewire) => ! $livewire->getRecord()->hasCatagraphy())
                     ->color('gray'),
             ])
-            ->defaultSort('id', 'desc');
+            ->defaultSort('last_service_added_at', 'desc');
     }
 }
