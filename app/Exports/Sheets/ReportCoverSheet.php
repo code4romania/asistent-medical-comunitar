@@ -28,7 +28,7 @@ class ReportCoverSheet implements FromCollection, ShouldAutoSize, WithTitle, Wit
 
     public function collection(): Collection
     {
-        return collect([
+        $columns = collect([
             [
                 __('report.column.category'),
                 $this->report->category->getLabel(),
@@ -37,15 +37,28 @@ class ReportCoverSheet implements FromCollection, ShouldAutoSize, WithTitle, Wit
                 __('report.column.type'),
                 $this->report->type->getLabel(),
             ],
-            [
-                __('report.column.period'),
-                $this->report->period,
-            ],
-            [
-                __('report.column.created_at'),
-                $this->report->created_at->toFormattedDateTime(),
-            ],
         ]);
+
+        if ($this->report->user->isAdmin()) {
+            $columns->push([
+                __('report.column.roles'),
+                collect($this->report->roles)
+                    ->map->getLabel()
+                    ->join(', '),
+            ]);
+        }
+
+        $columns->push([
+            __('report.column.period'),
+            $this->report->period,
+        ]);
+
+        $columns->push([
+            __('report.column.created_at'),
+            $this->report->created_at->toFormattedDateTime(),
+        ]);
+
+        return $columns;
     }
 
     public function styles(Worksheet $sheet): array

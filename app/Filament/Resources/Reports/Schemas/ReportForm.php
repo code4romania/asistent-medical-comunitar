@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Reports\Schemas;
 
+use App\Enums\Report\Role;
 use App\Enums\Report\Standard\Category;
 use App\Enums\Report\Type;
 use App\Filament\Forms\Components\Select;
 use App\Models\County;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -110,13 +112,24 @@ class ReportForm
                                     ->link(),
                             ]),
 
-                        Select::make('counties')
-                            ->label(__('report.column.counties'))
-                            ->placeholder(__('placeholder.select_many'))
+                        Group::make()
                             ->visible(fn () => auth()->user()->isAdmin())
-                            ->multiple()
-                            ->selectAll()
-                            ->options(fn () => County::pluck('name', 'id')),
+                            ->dense()
+                            ->schema([
+                                Select::make('counties')
+                                    ->label(__('report.column.counties'))
+                                    ->placeholder(__('placeholder.select_many'))
+                                    ->visible(fn () => auth()->user()->isAdmin())
+                                    ->multiple()
+                                    ->selectAll()
+                                    ->options(fn () => County::pluck('name', 'id')),
+
+                                CheckboxList::make('roles')
+                                    ->label(__('report.column.roles'))
+                                    ->columns(2)
+                                    ->enum(Role::class)
+                                    ->required(),
+                            ]),
 
                         Select::make('category')
                             ->label(__('report.column.category'))
