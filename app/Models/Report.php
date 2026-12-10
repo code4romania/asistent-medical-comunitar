@@ -6,10 +6,12 @@ namespace App\Models;
 
 use App\Concerns\BelongsToUser;
 use App\Contracts\Enums\HasQuery;
+use App\Enums\Report\Role;
 use App\Enums\Report\Standard\Category;
 use App\Enums\Report\Status;
 use App\Enums\Report\Type;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +30,7 @@ class Report extends Model
         'category',
         'type',
         'status',
+        'roles',
         'title',
         'date_from',
         'date_until',
@@ -36,16 +39,20 @@ class Report extends Model
         'data',
     ];
 
-    protected $casts = [
-        'category' => Category::class,
-        'type' => Type::class,
-        'status' => Status::class,
-        'date_from' => 'date',
-        'date_until' => 'date',
-        'columns' => 'collection',
-        'indicators' => 'collection',
-        'data' => 'collection',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'category' => Category::class,
+            'type' => Type::class,
+            'status' => Status::class,
+            'roles' => AsEnumCollection::of(Role::class),
+            'date_from' => 'date',
+            'date_until' => 'date',
+            'columns' => 'collection',
+            'indicators' => 'collection',
+            'data' => 'collection',
+        ];
+    }
 
     protected static function booted(): void
     {
