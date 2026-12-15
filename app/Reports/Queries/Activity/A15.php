@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Reports\Queries\Activity;
 
 use App\Models\CommunityActivity;
+use App\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
 use Tpetry\QueryExpressions\Function\Conditional\Coalesce;
 
@@ -22,11 +23,12 @@ class A15 extends ActivityQuery
             ]));
     }
 
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
             'nurse_id' => 'community_activities.nurse_id',
-            'county_id' => 'users.activity_county_id',
+            'mediator_id' => 'community_activities.mediator_id',
+            'county_id' => static::segmentByCounty($report, 'community_activities'),
         ];
     }
 

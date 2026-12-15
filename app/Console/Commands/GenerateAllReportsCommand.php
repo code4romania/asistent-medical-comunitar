@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Contracts\Enums\HasQuery;
+use App\Enums\Report\Role as SegmentRole;
 use App\Enums\Report\Standard\Category;
 use App\Enums\Report\Type;
 use App\Enums\User\Role;
@@ -30,6 +31,7 @@ class GenerateAllReportsCommand extends Command
      */
     protected $signature = 'app:reports:generate-all
                             {--role=* : Restrict to these roles}
+                            {--segment-role=* : Roles the admin reports segment by (nurse, mediator); one report per role, plus one with all of them}
                             {--category=* : Restrict to these report categories}
                             {--type=* : Restrict to these report types}
                             {--user= : Pin the acting user by id or email; narrows the run to that user role}
@@ -57,6 +59,8 @@ class GenerateAllReportsCommand extends Command
     protected ?User $pinnedUser = null;
 
     protected Collection $roles;
+
+    protected Collection $segmentRoles;
 
     protected Collection $categories;
 
@@ -101,6 +105,7 @@ class GenerateAllReportsCommand extends Command
         }
 
         $roles = $this->resolveEnumOption('role', Role::class);
+        $segmentRoles = $this->resolveEnumOption('segment-role', SegmentRole::class);
         $categories = $this->resolveEnumOption('category', Category::class);
         $types = $this->resolveEnumOption('type', Type::class);
 
@@ -109,6 +114,7 @@ class GenerateAllReportsCommand extends Command
         }
 
         $this->roles = $roles;
+        $this->segmentRoles = $segmentRoles;
         $this->categories = $categories;
         $this->types = $types;
 
@@ -274,15 +280,38 @@ class GenerateAllReportsCommand extends Command
             }
 
             return $combinations
-                ->map(fn (array $combination): array => [
+                ->crossJoin($this->resolveSegmentRoleSelections($role))
+                ->map(fn (array $pair): array => [
                     'role' => $role,
                     'user' => $user,
-                    'type' => $combination['type'],
-                    'category' => $combination['category'],
+                    'type' => $pair[0]['type'],
+                    'category' => $pair[0]['category'],
                     'segments' => $segments,
+                    'segment_roles' => $pair[1],
                 ])
                 ->all();
         });
+    }
+
+    /**
+     * The roles field is only visible to admins, so only their reports carry roles: one report
+     * per selected role, plus one with all of them when more than one is selected.
+     *
+     * @return array<int, array<int, Role>|null>
+     */
+    protected function resolveSegmentRoleSelections(Role $role): array
+    {
+        if (! $role->is(Role::ADMIN)) {
+            return [null];
+        }
+
+        return $this->segmentRoles
+            ->map(fn (SegmentRole $segmentRole): array => [$segmentRole])
+            ->when(
+                $this->segmentRoles->count() > 1,
+                fn (Collection $selections): Collection => $selections->push($this->segmentRoles->all())
+            )
+            ->all();
     }
 
     protected function resolveActingUser(Role $role): ?User
@@ -444,6 +473,7 @@ class GenerateAllReportsCommand extends Command
                 $entry['role']->value,
                 $report->type->value,
                 $entry['category']->value,
+                collect($entry['segment_roles'])->pluck('value')->implode(', ') ?: '—',
                 \count($data['indicators']),
                 $segments->isEmpty() ? '—' : $segments->count(),
             ];
@@ -466,6 +496,10 @@ class GenerateAllReportsCommand extends Command
 
         if (filled($entry['type'])) {
             $data['type'] = $entry['type'];
+        }
+
+        if (filled($entry['segment_roles'])) {
+            $data['roles'] = $entry['segment_roles'];
         }
 
         // counties and nurses are not columns on reports: they reach segmentation only through
@@ -493,6 +527,7 @@ class GenerateAllReportsCommand extends Command
         $this->line('  <options=bold>Effective settings</>');
         $this->line(\sprintf('    Date range  %s → %s', $this->dateFrom->toDateString(), $this->dateUntil->toDateString()));
         $this->line(\sprintf('    Roles       %s', $this->describeSelection($this->roles, Role::cases())));
+        $this->line(\sprintf('    Segment by  %s', $this->segmentRoles->pluck('value')->implode(', ')));
         $this->line(\sprintf('    Types       %s', $this->describeSelection($this->types, Type::cases())));
         $this->line(\sprintf('    Categories  %s', $this->describeSelection($this->categories, Category::cases())));
         $this->line(\sprintf('    Counties    %s', data_get($this->caps, 'counties', 'all')));
@@ -521,7 +556,7 @@ class GenerateAllReportsCommand extends Command
     protected function printSummary(Collection $rows): void
     {
         $this->table(
-            ['Report', 'Role', 'Type', 'Category', 'Indicators', 'Segments'],
+            ['Report', 'Role', 'Type', 'Category', 'Segment roles', 'Indicators', 'Segments'],
             $rows->all(),
         );
 

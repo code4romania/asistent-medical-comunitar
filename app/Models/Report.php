@@ -156,4 +156,24 @@ class Report extends Model
             get: fn (): Carbon => $this->date_until->endOfDay()
         );
     }
+
+    public function segmentForNurses(): bool
+    {
+        // no roles = include everything. used for non-admin reports
+        if (blank($this->roles)) {
+            return true;
+        }
+
+        return collect($this->roles)->contains(Role::NURSE);
+    }
+
+    public function segmentForMediators(): bool
+    {
+        // no roles = include everything. used for non-admin reports
+        if (blank($this->roles)) {
+            return true;
+        }
+
+        return collect($this->roles)->contains(Role::MEDIATOR);
+    }
 }

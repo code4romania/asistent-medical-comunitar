@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Reports\Queries;
 
 use App\Enums\AggregateFunction;
+use App\Enums\User\Role;
 use App\Filament\Resources\Beneficiaries\BeneficiaryResource;
 use App\Models\Report;
 use App\Models\User;
@@ -169,21 +170,39 @@ abstract class ReportQuery
     /**
      * The columns statistic reports are segmented by (nurse, county), keyed by alias.
      */
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
             'nurse_id' => 'beneficiaries.nurse_id',
             'mediator_id' => 'beneficiaries.mediator_id',
-            'county_id' => static::toExpression(
+            'county_id' => static::segmentByCounty($report, 'beneficiaries'),
+        ];
+    }
+
+    /**
+     * The segmented user's county. Each selected role gets its own lookup so MySQL can resolve it by
+     * primary key: an OR across both columns makes it scan every user for each row. When a row has
+     * both a nurse and a mediator, the nurse's county wins.
+     */
+    protected static function segmentByCounty(Report $report, string $table, string $nurseColumn = 'nurse_id', string $mediatorColumn = 'mediator_id'): Expression
+    {
+        $lookups = collect([
+            [Role::NURSE, $nurseColumn, $report->segmentForNurses()],
+            [Role::MEDIATOR, $mediatorColumn, $report->segmentForMediators()],
+        ])
+            ->filter(fn (array $lookup): bool => $lookup[2])
+            ->map(fn (array $lookup): Expression => static::toExpression(
                 User::query()
                     ->select('activity_county_id')
-                    ->whereColumn('users.id', new Coalesce([
-                        'beneficiaries.nurse_id',
-                        'beneficiaries.mediator_id',
-                    ]))
+                    ->whereColumn('users.id', "{$table}.{$lookup[1]}")
+                    ->where('users.role', $lookup[0])
                     ->take(1)
-            ),
-        ];
+            ))
+            ->values();
+
+        return $lookups->count() > 1
+            ? new Coalesce($lookups->all())
+            : $lookups->first();
     }
 
     protected static function toExpression(Builder|QueryBuilder $query): Expression
@@ -240,7 +259,7 @@ abstract class ReportQuery
                 ->select(static::selectColumns())
                 ->tap([static::class, 'tapQuery'])
                 ->addSelect(
-                    collect(static::segmentColumns())
+                    collect(static::segmentColumns($report))
                         ->map(fn (Expression|string $column, string $alias): Alias => new Alias($column, $alias))
                         ->values()
                         ->all()

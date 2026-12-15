@@ -134,7 +134,7 @@ abstract class ServicesHealthQuery extends InterventionReportQuery
             ->select([
                 new Alias(new Count('*'), 'total'),
                 ...static::categoryCountFilters(),
-                static::segmentSelect($column),
+                static::segmentSelect($column, $report),
             ])
             ->groupBy('segment')
             ->get()
@@ -148,7 +148,7 @@ abstract class ServicesHealthQuery extends InterventionReportQuery
         $totals = static::build($report, true)
             ->select([
                 new Alias(new Count('beneficiary_id', true), 'total'),
-                static::segmentSelect($column),
+                static::segmentSelect($column, $report),
             ])
             ->groupBy('segment')
             ->pluck('total', 'segment');
@@ -157,7 +157,7 @@ abstract class ServicesHealthQuery extends InterventionReportQuery
             ->select([
                 new Alias(new Count('beneficiary_id', true), 'total'),
                 'category_id',
-                static::segmentSelect($column),
+                static::segmentSelect($column, $report),
             ])
             ->groupBy('category_id', 'segment')
             ->get()
@@ -194,9 +194,9 @@ abstract class ServicesHealthQuery extends InterventionReportQuery
      * names against table columns first (`beneficiaries.nurse_id`, `beneficiaries.county_id`),
      * and ONLY_FULL_GROUP_BY rejects grouping by the correlated county subquery itself.
      */
-    protected static function segmentSelect(string $column): Alias
+    protected static function segmentSelect(string $column, Report $report): Alias
     {
-        return new Alias(static::segmentColumns()[$column], 'segment');
+        return new Alias(static::segmentColumns($report)[$column], 'segment');
     }
 
     private static function loadServiceCategories(): void
