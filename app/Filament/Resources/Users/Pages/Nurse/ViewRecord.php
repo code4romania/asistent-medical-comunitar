@@ -64,6 +64,11 @@ abstract class ViewRecord extends BaseViewRecord implements WithTabs
 
                     DeleteAction::make()
                         ->icon(Heroicon::Trash)
+                        ->visible(fn (User $record) => ! $record->hasSetPassword()),
+
+                    DeleteAction::make()
+                        ->icon(Heroicon::Trash)
+                        ->visible(fn (User $record) => $record->hasSetPassword())
                         ->requiresConfirmation()
                         ->modalHeading(__('user.action.delete_modal.heading'))
                         ->modalDescription(__('user.action.delete_modal.description'))
