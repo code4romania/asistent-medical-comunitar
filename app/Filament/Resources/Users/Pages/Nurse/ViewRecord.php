@@ -11,6 +11,7 @@ use App\Filament\Resources\Users\Actions\ResendInvitationAction;
 use App\Filament\Resources\Users\Concerns\HasTabs;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -62,7 +63,26 @@ abstract class ViewRecord extends BaseViewRecord implements WithTabs
                     DeactivateUserAction::make(),
 
                     DeleteAction::make()
-                        ->icon(Heroicon::Trash),
+                        ->icon(Heroicon::Trash)
+                        ->requiresConfirmation()
+                        ->modalHeading(__('user.action.delete_modal.heading'))
+                        ->modalDescription(__('user.action.delete_modal.description'))
+                        ->modalSubmitAction(false)
+                        ->modalCancelAction(false)
+                        ->extraModalFooterActions(fn (Action $action): array => [
+                            Action::make('cancel')
+                                ->label(__('user.action.delete_modal.cancel_action'))
+                                ->color('gray')
+                                ->action(function () use ($action): void {
+                                    $action->cancel();
+                                })
+                                ->close(),
+                            $action->makeModalSubmitAction('submit')
+                                ->label(__('user.action.delete_modal.submit_action'))
+                                ->color('danger'),
+                        ])
+                        ->modalSubmitActionLabel(__('user.action.delete_modal.submit_action'))
+                        ->modalCancelActionLabel(__('user.action.delete_modal.cancel_action')),
                 ]),
         ];
     }
