@@ -4,29 +4,29 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a74ab55c33ab33941f905d94409978be",
+    "content-hash": "0f69cbc052d10076cd8c2fc60574449a",
     "packages": [
         {
             "name": "aedart/athenaeum-antivirus",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-antivirus.git",
-                "reference": "8c70a74c5f58b6646ebc12302872f898630a99e9"
+                "reference": "0e44c20e2235f65b366953355c322d35bba16fb1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-antivirus/zipball/8c70a74c5f58b6646ebc12302872f898630a99e9",
-                "reference": "8c70a74c5f58b6646ebc12302872f898630a99e9",
+                "url": "https://api.github.com/repos/aedart/athenaeum-antivirus/zipball/0e44c20e2235f65b366953355c322d35bba16fb1",
+                "reference": "0e44c20e2235f65b366953355c322d35bba16fb1",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
-                "aedart/athenaeum-streams": "^10.26",
-                "aedart/athenaeum-support": "^10.26",
-                "aedart/athenaeum-validation": "^10.26",
+                "aedart/athenaeum-contracts": "^10.28",
+                "aedart/athenaeum-streams": "^10.28",
+                "aedart/athenaeum-support": "^10.28",
+                "aedart/athenaeum-validation": "^10.28",
                 "ext-sockets": "*",
-                "illuminate/events": "^v13.42.0",
+                "illuminate/events": "^v13.46.0",
                 "php": "^8.4",
                 "xenolope/quahog": "^3.0"
             },
@@ -59,26 +59,26 @@
                 "clamav"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-antivirus/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-antivirus/tree/10.28.0"
             },
-            "time": "2026-11-16T07:39:53+00:00"
+            "time": "2026-12-12T11:07:24+00:00"
         },
         {
             "name": "aedart/athenaeum-contracts",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-contracts.git",
-                "reference": "0fccf2e39235fc7e14c2872a19eedac0189143ea"
+                "reference": "6c22527648ef0fd67bd452a871b351cca5e24874"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-contracts/zipball/0fccf2e39235fc7e14c2872a19eedac0189143ea",
-                "reference": "0fccf2e39235fc7e14c2872a19eedac0189143ea",
+                "url": "https://api.github.com/repos/aedart/athenaeum-contracts/zipball/6c22527648ef0fd67bd452a871b351cca5e24874",
+                "reference": "6c22527648ef0fd67bd452a871b351cca5e24874",
                 "shasum": ""
             },
             "require": {
-                "illuminate/contracts": "^v13.42.0",
+                "illuminate/contracts": "^v13.46.0",
                 "php": "^8.4"
             },
             "type": "library",
@@ -110,27 +110,27 @@
                 "interfaces"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-contracts/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-contracts/tree/10.28.0"
             },
-            "time": "2026-11-16T07:40:02+00:00"
+            "time": "2026-12-12T11:07:44+00:00"
         },
         {
             "name": "aedart/athenaeum-mime-types",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-mime-types.git",
-                "reference": "9f5adcc34511a6399de731f70ced838e7372ce74"
+                "reference": "67165e4de58f5d7e8646bc095cb8108f2d3e07a8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-mime-types/zipball/9f5adcc34511a6399de731f70ced838e7372ce74",
-                "reference": "9f5adcc34511a6399de731f70ced838e7372ce74",
+                "url": "https://api.github.com/repos/aedart/athenaeum-mime-types/zipball/67165e4de58f5d7e8646bc095cb8108f2d3e07a8",
+                "reference": "67165e4de58f5d7e8646bc095cb8108f2d3e07a8",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
-                "aedart/athenaeum-support": "^10.26",
+                "aedart/athenaeum-contracts": "^10.28",
+                "aedart/athenaeum-support": "^10.28",
                 "ext-fileinfo": "*",
                 "php": "^8.4"
             },
@@ -163,28 +163,28 @@
                 "utilities"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-mime-types/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-mime-types/tree/10.28.0"
             },
-            "time": "2026-11-04T14:04:10+00:00"
+            "time": "2026-12-05T13:37:56+00:00"
         },
         {
             "name": "aedart/athenaeum-streams",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-streams.git",
-                "reference": "a3519e9674e342e6c8fca9787f1eb088d2d052a5"
+                "reference": "800df461cc863682e2759fed14e74d1b7e8944bc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-streams/zipball/a3519e9674e342e6c8fca9787f1eb088d2d052a5",
-                "reference": "a3519e9674e342e6c8fca9787f1eb088d2d052a5",
+                "url": "https://api.github.com/repos/aedart/athenaeum-streams/zipball/800df461cc863682e2759fed14e74d1b7e8944bc",
+                "reference": "800df461cc863682e2759fed14e74d1b7e8944bc",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
-                "aedart/athenaeum-mime-types": "^10.26",
-                "aedart/athenaeum-support": "^10.26",
+                "aedart/athenaeum-contracts": "^10.28",
+                "aedart/athenaeum-mime-types": "^10.28",
+                "aedart/athenaeum-support": "^10.28",
                 "php": "^8.4",
                 "psr/http-message": "^2.0"
             },
@@ -218,35 +218,35 @@
                 "utilities"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-streams/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-streams/tree/10.28.0"
             },
-            "time": "2026-11-04T14:04:23+00:00"
+            "time": "2026-12-05T13:37:49+00:00"
         },
         {
             "name": "aedart/athenaeum-support",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-support.git",
-                "reference": "523322a031bdb804c5e4f8789218863b0a14cb1b"
+                "reference": "c89d675dbc5481e6b05694713ab1949abef68491"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-support/zipball/523322a031bdb804c5e4f8789218863b0a14cb1b",
-                "reference": "523322a031bdb804c5e4f8789218863b0a14cb1b",
+                "url": "https://api.github.com/repos/aedart/athenaeum-support/zipball/c89d675dbc5481e6b05694713ab1949abef68491",
+                "reference": "c89d675dbc5481e6b05694713ab1949abef68491",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
-                "aedart/athenaeum-utils": "^10.26",
-                "illuminate/config": "^v13.42.0",
-                "illuminate/support": "^v13.42.0",
+                "aedart/athenaeum-contracts": "^10.28",
+                "aedart/athenaeum-utils": "^10.28",
+                "illuminate/config": "^v13.46.0",
+                "illuminate/support": "^v13.46.0",
                 "php": "^8.4"
             },
             "require-dev": {
-                "predis/predis": "^2.4.1",
-                "symfony/console": "^v8.1.11",
-                "twig/twig": "^3.30.0"
+                "predis/predis": "^2.4.1 || ^3.8",
+                "symfony/console": "^v8.2.0",
+                "twig/twig": "^3.31.1"
             },
             "suggest": {
                 "twig/twig": "Required for using aware-of generator"
@@ -288,28 +288,28 @@
                 "utils"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-support/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-support/tree/10.28.0"
             },
-            "time": "2026-11-16T07:40:30+00:00"
+            "time": "2026-12-12T11:08:02+00:00"
         },
         {
             "name": "aedart/athenaeum-utils",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-utils.git",
-                "reference": "f3f9768c4706f9a73b16d2515ed1e62c8a115967"
+                "reference": "6d52f7c3d4f817da568ae0ea662c12ec39589836"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-utils/zipball/f3f9768c4706f9a73b16d2515ed1e62c8a115967",
-                "reference": "f3f9768c4706f9a73b16d2515ed1e62c8a115967",
+                "url": "https://api.github.com/repos/aedart/athenaeum-utils/zipball/6d52f7c3d4f817da568ae0ea662c12ec39589836",
+                "reference": "6d52f7c3d4f817da568ae0ea662c12ec39589836",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
+                "aedart/athenaeum-contracts": "^10.28",
                 "composer-runtime-api": "^2.2.2",
-                "illuminate/support": "^v13.42.0",
+                "illuminate/support": "^v13.46.0",
                 "mockery/mockery": "1.6.*",
                 "php": "^8.4"
             },
@@ -349,29 +349,29 @@
                 "version"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-utils/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-utils/tree/10.28.0"
             },
-            "time": "2026-11-16T07:41:03+00:00"
+            "time": "2026-12-12T11:08:06+00:00"
         },
         {
             "name": "aedart/athenaeum-validation",
-            "version": "10.26.0",
+            "version": "10.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aedart/athenaeum-validation.git",
-                "reference": "630939fd5bcf771941ac1f59fe9d9f67d0a59b23"
+                "reference": "3c72f3a8509ded36819352320072c504442f6619"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aedart/athenaeum-validation/zipball/630939fd5bcf771941ac1f59fe9d9f67d0a59b23",
-                "reference": "630939fd5bcf771941ac1f59fe9d9f67d0a59b23",
+                "url": "https://api.github.com/repos/aedart/athenaeum-validation/zipball/3c72f3a8509ded36819352320072c504442f6619",
+                "reference": "3c72f3a8509ded36819352320072c504442f6619",
                 "shasum": ""
             },
             "require": {
-                "aedart/athenaeum-contracts": "^10.26",
-                "aedart/athenaeum-support": "^10.26",
-                "aedart/athenaeum-utils": "^10.26",
-                "illuminate/validation": "^v13.42.0",
+                "aedart/athenaeum-contracts": "^10.28",
+                "aedart/athenaeum-support": "^10.28",
+                "aedart/athenaeum-utils": "^10.28",
+                "illuminate/validation": "^v13.46.0",
                 "php": "^8.4"
             },
             "type": "library",
@@ -402,9 +402,9 @@
                 "validation"
             ],
             "support": {
-                "source": "https://github.com/aedart/athenaeum-validation/tree/10.26.0"
+                "source": "https://github.com/aedart/athenaeum-validation/tree/10.28.0"
             },
-            "time": "2026-11-16T07:40:22+00:00"
+            "time": "2026-12-12T11:07:54+00:00"
         },
         {
             "name": "alcea/cnp",
