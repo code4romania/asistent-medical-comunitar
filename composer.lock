@@ -4,8 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dfaa9c20d517a2f50752d1ab123f23e0",
-    "content-hash": "0f69cbc052d10076cd8c2fc60574449a",
+    "content-hash": "a8c77a4e941baa548f05a2424c14d1f5",
     "packages": [
         {
             "name": "aedart/athenaeum-antivirus",
@@ -18664,5 +18663,5 @@
         "php": "^8.4.23"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
