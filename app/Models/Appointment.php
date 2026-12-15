@@ -10,7 +10,8 @@ use App\Concerns\BelongsToUser;
 use App\Contracts\UserScopable;
 use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Models\Intervention\InterventionableIndividualService;
-use Carbon\Carbon;
+use App\Services\Sanitize;
+use Carbon\CarbonImmutable;
 use DateTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,10 +55,10 @@ class Appointment extends Model implements UserScopable
     {
         return $query
             ->when($from, function (Builder $query, string $date) {
-                $query->where('date', '>=', Carbon::parse($date)->startOfDay());
+                $query->where('date', '>=', CarbonImmutable::parse($date)->startOfDay());
             })
             ->when($until, function (Builder $query, string $date) {
-                $query->where('date', '<=', Carbon::parse($date)->endOfDay());
+                $query->where('date', '<=', CarbonImmutable::parse($date)->endOfDay());
             });
     }
 
@@ -106,14 +107,14 @@ class Appointment extends Model implements UserScopable
             ->setTimeFrom($this->end_time);
     }
 
-    public function updateDateTime(Carbon | string $start, Carbon | string $end): bool
+    public function updateDateTime(CarbonImmutable | string $start, CarbonImmutable | string $end): bool
     {
         if (\is_string($start)) {
-            $start = Carbon::parse($start);
+            $start = CarbonImmutable::parse($start);
         }
 
         if (\is_string($end)) {
-            $end = Carbon::parse($end);
+            $end = CarbonImmutable::parse($end);
         }
 
         if ($start->isAfter($end)) {
@@ -146,7 +147,11 @@ class Appointment extends Model implements UserScopable
             ->end($this->end)
             ->url(AppointmentResource::getUrl('view', ['record' => $this]))
             ->extendedProps([
-                'description' => "#{$this->id} - {$this->beneficiary->full_name}",
+                'description' => \sprintf(
+                    '#%d - %s',
+                    $this->id,
+                    Sanitize::text($this->beneficiary->full_name)
+                ),
             ]);
     }
 }

@@ -21,7 +21,7 @@ RUN set -ex; \
     --no-dev \
     --prefer-dist
 
-FROM node:24-alpine AS assets
+FROM node:26-alpine AS assets
 
 WORKDIR /build
 
