@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -82,6 +83,7 @@ class Beneficiary extends Model
         'does_not_have_cnp' => 'boolean',
         'does_not_provide_cnp' => 'boolean',
         'has_non_standard_cnp' => 'boolean',
+        'last_service_added_at' => 'datetime',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -135,6 +137,25 @@ class Beneficiary extends Model
     public function scopeOnlyOcasional(Builder $query): Builder
     {
         return $query->where('type', Type::OCASIONAL);
+    }
+
+    public function scopeWithLastServiceAddedAt(Builder $query): Builder
+    {
+        $services = Intervention::query()
+            ->select('interventions.created_at')
+            ->whereColumn('interventions.beneficiary_id', 'beneficiaries.id')
+            ->onlyIndividualServices()
+            ->unionAll(
+                OcasionalIntervention::query()
+                    ->select('ocasional_interventions.created_at')
+                    ->whereColumn('ocasional_interventions.beneficiary_id', 'beneficiaries.id')
+            );
+
+        return $query->addSelect([
+            'last_service_added_at' => DB::query()
+                ->fromSub($services, 'services')
+                ->selectRaw('max(created_at)'),
+        ]);
     }
 
     public function getAgeAttribute(): ?int
