@@ -27,9 +27,8 @@ class GenerateStatisticReportJob extends GenerateStandardReportJob
             ->activatesInCounty($this->report->user->county_id)
             ->withActivityAreas()
             ->whereIn('id', $this->nurses)
-            ->get(['id',  'full_name', 'activity_county_id']);
+            ->get(['id', 'role', 'full_name', 'activity_county_id']);
 
-        // TODO: Include `mediator_id` in segmentation where applicable
         $this->generateDataset(
             $nurses,
             fn (User $nurse): array => [
@@ -40,7 +39,7 @@ class GenerateStatisticReportJob extends GenerateStandardReportJob
                     ->join(', '),
             ],
             'nurse',
-            'nurse_id',
+            fn (User $user, string $reportQuery): string => $reportQuery::userSegmentColumn($this->report, $user),
         );
     }
 }

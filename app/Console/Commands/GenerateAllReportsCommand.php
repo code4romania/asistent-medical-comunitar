@@ -38,7 +38,7 @@ class GenerateAllReportsCommand extends Command
                             {--from= : Start of the report date range (default: the start of the current year)}
                             {--until= : End of the report date range (default: today)}
                             {--counties= : Cap how many counties the admin reports segment by}
-                            {--nurses= : Cap how many nurses the coordinator reports segment by}
+                            {--nurses= : Cap how many nurses and mediators the coordinator reports segment by}
                             {--indicators= : Cap how many indicators each report covers}';
 
     /**
@@ -337,14 +337,14 @@ class GenerateAllReportsCommand extends Command
 
     protected function resolveCoordinator(): ?User
     {
-        $countiesWithNurses = User::query()
-            ->onlyNurses()
+        $countiesWithUsers = User::query()
+            ->onlyNursesAndMediators()
             ->distinct()
             ->pluck('activity_county_id')
             ->filter();
 
         return $this->activeUsers(Role::COORDINATOR)
-            ->whereIn('county_id', $countiesWithNurses)
+            ->whereIn('county_id', $countiesWithUsers)
             ->first()
             ?? $this->activeUsers(Role::COORDINATOR)->first();
     }
@@ -381,7 +381,7 @@ class GenerateAllReportsCommand extends Command
         if ($role->is(Role::COORDINATOR)) {
             $nurses = $this->applyCap(
                 User::query()
-                    ->onlyNurses()
+                    ->onlyNursesAndMediators()
                     ->activatesInCurrentUserCounty()
                     ->withActivityAreas()
                     ->get()
@@ -397,8 +397,8 @@ class GenerateAllReportsCommand extends Command
                     'Skipping coordinator %s: %s.',
                     $user->email,
                     blank($user->county_id)
-                        ? 'they have no county, so the form would offer no nurses'
-                        : 'no nurses activate in their county',
+                        ? 'they have no county, so the form would offer no nurses or mediators'
+                        : 'no nurses or mediators activate in their county',
                 ));
 
                 return null;

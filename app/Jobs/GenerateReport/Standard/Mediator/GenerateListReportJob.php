@@ -17,7 +17,7 @@ class GenerateListReportJob extends GenerateStandardReportJob
     {
         $this->report->data = $this->report->getIndicators()
             ->mapWithKeys(function (HasQuery $indicator): array {
-                /** @var ReportQuery $reportQuery */
+                /** @var class-string<ReportQuery> $reportQuery */
                 $reportQuery = $indicator->class();
 
                 $columns = collect($reportQuery::columns());

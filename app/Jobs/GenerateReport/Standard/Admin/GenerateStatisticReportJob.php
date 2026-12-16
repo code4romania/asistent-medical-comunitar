@@ -33,7 +33,7 @@ class GenerateStatisticReportJob extends GenerateStandardReportJob
                 'label' => $county->name,
             ],
             'county',
-            'county_id',
+            fn (): string => 'county_id',
         );
     }
 }

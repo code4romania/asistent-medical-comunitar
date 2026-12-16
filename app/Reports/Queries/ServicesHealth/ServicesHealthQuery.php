@@ -112,7 +112,7 @@ abstract class ServicesHealthQuery extends InterventionReportQuery
     }
 
     /**
-     * Returns a Collection keyed by segment ID (nurse_id or county_id).
+     * Returns a Collection keyed by segment ID (nurse_id, mediator_id or county_id).
      * Each value has the same shape as aggregate(): total + one key per service category.
      *
      * @return Collection<int|string, array<string, int>>

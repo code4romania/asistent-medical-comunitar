@@ -25,6 +25,7 @@ abstract class InterventionReportQuery extends ReportQuery
     {
         return [
             'nurse_id' => 'interventions.user_id',
+            'mediator_id' => 'interventions.user_id',
             'county_id' => static::segmentByCounty($report, 'interventions', 'user_id', 'user_id'),
         ];
     }

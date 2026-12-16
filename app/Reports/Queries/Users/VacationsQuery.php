@@ -35,6 +35,7 @@ abstract class VacationsQuery extends UsersQuery
     {
         return [
             'nurse_id' => 'vacations.user_id',
+            'mediator_id' => 'vacations.user_id',
             'county_id' => static::segmentByCounty($report, 'vacations', 'user_id', 'user_id'),
         ];
     }
