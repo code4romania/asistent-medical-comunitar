@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Spatie\Activitylog\LogOptions;
@@ -49,6 +50,7 @@ class Intervention extends Model
         'integrated' => 'boolean',
         'closed_at' => 'datetime',
         'mediator_has_access' => 'boolean',
+        'last_service_added_at' => 'datetime',
     ];
 
     protected $with = [
@@ -174,6 +176,21 @@ class Intervention extends Model
     public function scopeOnlyPlanned(Builder $query): Builder
     {
         return $query->whereMorphRelation('interventionable', InterventionableIndividualService::class, 'status', Status::PLANNED);
+    }
+
+    public function scopeWithLastServiceAddedAt(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'last_service_added_at' => static::withoutGlobalScopes()
+                ->from('interventions', 'services')
+                ->selectRaw('max(services.created_at)')
+                ->where(
+                    fn (Builder $query) => $query
+                        ->whereColumn('services.id', 'interventions.id')
+                        ->orWhereColumn('services.parent_id', 'interventions.id')
+                )
+                ->where('services.interventionable_type', Relation::getMorphAlias(InterventionableIndividualService::class)),
+        ]);
     }
 
     public function scopeWhereInitiatedBy(Builder $query, CaseInitiator $initiator): Builder
