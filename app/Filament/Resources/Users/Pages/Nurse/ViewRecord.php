@@ -66,7 +66,7 @@ abstract class ViewRecord extends BaseViewRecord implements WithTabs
                         ->icon(Heroicon::Trash)
                         ->visible(fn (User $record) => ! $record->hasSetPassword()),
 
-                    DeleteAction::make()
+                    DeleteAction::make('activated_user')
                         ->icon(Heroicon::Trash)
                         ->visible(fn (User $record) => $record->hasSetPassword())
                         ->requiresConfirmation()
