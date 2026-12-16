@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/report-by-user-roles # temp
     tags:
       - v*
 
