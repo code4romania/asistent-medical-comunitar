@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\User;
+use Carbon\Carbon;
 
 class UserPolicy
 {
@@ -53,7 +54,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $this->update($user, $model) && ! $model->hasSetPassword();
+        return $this->update($user, $model) && (! $model->hasSetPassword() || ($user->isCoordinator() && ($model->password_set_at > Carbon::now()->subDays(30))));
     }
 
     /**

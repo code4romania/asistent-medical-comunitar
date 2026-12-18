@@ -50,6 +50,12 @@ return [
         'deactivate' => 'Dezactivează cont utilizator',
         'resend_invitation' => 'Retrimite invitația',
         'manage_profile' => 'Gestionează profil',
+        'delete_modal' => [
+            'heading' => 'Atenție! Ștergere utilizator',
+            'description' => 'Acest cont este activ și conține informații care vor fi șterse definitiv și nu vor mai putea fi recuperate. Ștergerea utilizatorului este o acțiune ireversibilă și va duce la pierderea tuturor datelor asociate contului. Ești sigur că dorești să continui cu ștergerea utilizatorului?',
+            'submit_action' => 'Șterge',
+            'cancel_action' => 'Înapoi la profil',
+        ],
     ],
 
     'action_activate_confirm' => [
