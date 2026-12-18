@@ -20,7 +20,7 @@ class GenerateStatisticReportJob extends GenerateStandardReportJob
                 'columns' => $this->report->category->getColumns(Type::STATISTIC, $this->report->user->role),
                 'data' => $this->report->getIndicators()
                     ->mapWithKeys(function (HasQuery $indicator) {
-                        /** @var ReportQuery $reportQuery */
+                        /** @var class-string<ReportQuery> $reportQuery */
                         $reportQuery = $indicator->class();
 
                         return [

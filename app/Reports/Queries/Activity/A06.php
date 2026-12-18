@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Reports\Queries\Activity;
 
 use App\Models\Catagraphy;
+use App\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -24,11 +25,12 @@ class A06 extends ActivityQuery
             });
     }
 
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
-            'nurse_id' => 'catagraphies.nurse_id',
-            'county_id' => 'users.activity_county_id',
+            'nurse_id' => 'beneficiaries.nurse_id',
+            'mediator_id' => 'beneficiaries.mediator_id',
+            'county_id' => static::segmentByCounty($report, 'catagraphies', 'nurse_id', 'nurse_id'),
         ];
     }
 

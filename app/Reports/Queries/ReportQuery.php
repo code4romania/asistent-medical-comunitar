@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Reports\Queries;
 
 use App\Enums\AggregateFunction;
+use App\Enums\User\Role;
 use App\Filament\Resources\Beneficiaries\BeneficiaryResource;
 use App\Models\Report;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tpetry\QueryExpressions\Function\Aggregate\Avg;
@@ -167,23 +169,54 @@ abstract class ReportQuery
     }
 
     /**
-     * The columns statistic reports are segmented by (nurse, county), keyed by alias.
+     * The columns statistic reports are segmented by (nurse, mediator, county), keyed by alias.
      */
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
             'nurse_id' => 'beneficiaries.nurse_id',
             'mediator_id' => 'beneficiaries.mediator_id',
-            'county_id' => static::toExpression(
+            'county_id' => static::segmentByCounty($report, 'beneficiaries'),
+        ];
+    }
+
+    /**
+     * The alias of the segment column crediting rows to the given user. Queries crediting both roles
+     * through the same column use a single alias, so they can be aggregated in one pass.
+     */
+    public static function userSegmentColumn(Report $report, User $user): string
+    {
+        $columns = static::segmentColumns($report);
+
+        return $user->isMediator() && $columns['mediator_id'] !== $columns['nurse_id']
+            ? 'mediator_id'
+            : 'nurse_id';
+    }
+
+    /**
+     * The segmented user's county. Each selected role gets its own lookup so MySQL can resolve it by
+     * primary key: an OR across both columns makes it scan every user for each row. When a row has
+     * both a nurse and a mediator, the nurse's county wins.
+     */
+    protected static function segmentByCounty(Report $report, string $table, string $nurseColumn = 'nurse_id', string $mediatorColumn = 'mediator_id'): Expression
+    {
+        $lookups = collect([
+            [Role::NURSE, $nurseColumn, $report->segmentForNurses()],
+            [Role::MEDIATOR, $mediatorColumn, $report->segmentForMediators()],
+        ])
+            ->filter(fn (array $lookup): bool => $lookup[2])
+            ->map(fn (array $lookup): Expression => static::toExpression(
                 User::query()
                     ->select('activity_county_id')
-                    ->whereColumn('users.id', new Coalesce([
-                        'beneficiaries.nurse_id',
-                        'beneficiaries.mediator_id',
-                    ]))
+                    ->whereColumn('users.id', "{$table}.{$lookup[1]}")
+                    ->where('users.role', $lookup[0])
                     ->take(1)
-            ),
-        ];
+            ))
+            ->values();
+
+        return $lookups->count() > 1
+            ? new Coalesce($lookups->all())
+            : $lookups->first();
     }
 
     protected static function toExpression(Builder|QueryBuilder $query): Expression
@@ -240,7 +273,7 @@ abstract class ReportQuery
                 ->select(static::selectColumns())
                 ->tap([static::class, 'tapQuery'])
                 ->addSelect(
-                    collect(static::segmentColumns())
+                    collect(static::segmentColumns($report))
                         ->map(fn (Expression|string $column, string $alias): Alias => new Alias($column, $alias))
                         ->values()
                         ->all()
@@ -294,6 +327,31 @@ abstract class ReportQuery
             ->select(static::groupedAggregateColumns($column))
             ->groupBy($column)
             ->pluck('aggregate', $column);
+    }
+
+    public static function isAdditive(): bool
+    {
+        return match (static::aggregateFunction()) {
+            AggregateFunction::COUNT, AggregateFunction::SUM => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Aggregate by several segment columns at once, returning a row for each combination of them.
+     * Only meaningful for additive queries.
+     */
+    public static function jointAggregate(Report $report, array $columns): Collection
+    {
+        return DB::query()
+            ->from(static::build($report), 'base')
+            ->select([
+                // Any of the columns may be null, so count rows instead of column values.
+                new Alias(static::groupedAggregateColumnExpression('*'), 'aggregate'),
+                ...$columns,
+            ])
+            ->groupBy($columns)
+            ->get();
     }
 
     public static function groupedAggregateColumnExpression(string $column): Expression

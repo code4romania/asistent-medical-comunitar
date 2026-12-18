@@ -6,6 +6,7 @@ namespace App\Reports\Queries\CommunityActivity;
 
 use App\Enums\AggregateFunction;
 use App\Models\CommunityActivity;
+use App\Models\Report;
 use App\Reports\Queries\ReportQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Tpetry\QueryExpressions\Function\Conditional\Coalesce;
@@ -55,11 +56,12 @@ abstract class CommunityActivityQuery extends ReportQuery
         return $query;
     }
 
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
-            'nurse_id' => 'users.id',
-            'county_id' => 'users.activity_county_id',
+            'nurse_id' => 'community_activities.nurse_id',
+            'mediator_id' => 'community_activities.mediator_id',
+            'county_id' => static::segmentByCounty($report, 'community_activities'),
         ];
     }
 }

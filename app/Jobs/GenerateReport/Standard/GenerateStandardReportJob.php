@@ -99,20 +99,80 @@ abstract class GenerateStandardReportJob implements ShouldQueue, ShouldBeUnique
         $total += $value;
     }
 
-    protected function generateDataset(Collection $segments, callable $segmentColumns, string $segmentName, string $groupedAggregateColumn): void
+    /**
+     * Aggregate an indicator for the given segments only, keyed by segment id.
+     * Runs one query for each distinct column the segments are grouped by.
+     */
+    protected function aggregateSegments(string $reportQuery, Collection $segments, callable $groupedAggregateColumn): Collection
+    {
+        return $segments
+            ->groupBy(fn (Model $segment): string => $groupedAggregateColumn($segment, $reportQuery))
+            ->reduce(
+                fn (Collection $results, Collection $segments, string $column): Collection => $results->union(
+                    $reportQuery::groupedAggregate($this->report, $column)
+                        ->only($segments->pluck('id')->all())
+                ),
+                collect()
+            );
+    }
+
+    /**
+     * Aggregate an indicator for the given segments, along with the sum across them. A row credited
+     * to several segments, such as a beneficiary shared by a nurse and a mediator, counts towards
+     * each of them, but only once towards the sum.
+     */
+    protected function aggregateSegmentsWithSum(string $reportQuery, Collection $segments, callable $groupedAggregateColumn): array
+    {
+        $sum = 0;
+
+        $segmentIds = $segments
+            ->groupBy(fn (Model $segment): string => $groupedAggregateColumn($segment, $reportQuery))
+            ->map(fn (Collection $segments): Collection => $segments->pluck('id'));
+
+        if ($segmentIds->count() < 2 || ! $reportQuery::isAdditive()) {
+            $results = $this->aggregateSegments($reportQuery, $segments, $groupedAggregateColumn);
+
+            foreach ($results as $value) {
+                $this->addToTotal($sum, $value);
+            }
+
+            return [$results, $sum];
+        }
+
+        $results = [];
+
+        foreach ($reportQuery::jointAggregate($this->report, $segmentIds->keys()->all()) as $row) {
+            $creditedIds = $segmentIds
+                ->filter(fn (Collection $ids, string $column): bool => $ids->contains($row->{$column}))
+                ->map(fn (Collection $ids, string $column): int => $row->{$column});
+
+            if ($creditedIds->isEmpty()) {
+                continue;
+            }
+
+            foreach ($creditedIds as $id) {
+                $results[$id] ??= 0;
+
+                $this->addToTotal($results[$id], $row->aggregate);
+            }
+
+            $this->addToTotal($sum, $row->aggregate);
+        }
+
+        return [collect($results), $sum];
+    }
+
+    protected function generateDataset(Collection $segments, callable $segmentColumns, string $segmentName, callable $groupedAggregateColumn): void
     {
         $includeTotals = $segments->count() > 1;
 
         if ($this->report->category->is(Category::SERVICES_HEALTH)) {
             $this->report->data = $this->report->getIndicators()
                 ->mapWithKeys(function (HasQuery $indicator) use ($segments, $segmentColumns, $includeTotals, $groupedAggregateColumn): array {
-                    /** @var ReportQuery $reportQuery */
+                    /** @var class-string<ReportQuery> $reportQuery */
                     $reportQuery = $indicator->class();
 
-                    $results = $reportQuery::groupedAggregate(
-                        $this->report,
-                        $groupedAggregateColumn,
-                    );
+                    $results = $this->aggregateSegments($reportQuery, $segments, $groupedAggregateColumn);
 
                     $columns = $this->report->category->getColumns(Type::STATISTIC, $this->report->user->role);
 
@@ -165,31 +225,20 @@ abstract class GenerateStandardReportJob implements ShouldQueue, ShouldBeUnique
 
                 'data' => $this->report->getIndicators()
                     ->mapWithKeys(function (HasQuery $indicator) use ($segments, $includeTotals, $segmentName, $groupedAggregateColumn): array {
-                        /** @var ReportQuery $reportQuery */
+                        /** @var class-string<ReportQuery> $reportQuery */
                         $reportQuery = $indicator->class();
 
-                        $results = $reportQuery::groupedAggregate(
-                            $this->report,
-                            $groupedAggregateColumn,
-                        );
-
-                        $total = 0;
+                        [$results, $sum] = $this->aggregateSegmentsWithSum($reportQuery, $segments, $groupedAggregateColumn);
 
                         return [
                             $indicator->getLabel() => $segments
-                                ->mapWithKeys(function (Model $segment) use ($results, &$total, $segmentName) {
-                                    $value = $results->get($segment->id, 0);
-
-                                    $this->addToTotal($total, $value);
-
-                                    return [
-                                        "{$segmentName}-{$segment->id}" => $value,
-                                    ];
-                                })
+                                ->mapWithKeys(fn (Model $segment): array => [
+                                    "{$segmentName}-{$segment->id}" => $results->get($segment->id, 0),
+                                ])
                                 ->when($includeTotals, fn (Collection $values) => $values->put(
                                     'total',
                                     $reportQuery::computeTotal(
-                                        $total,
+                                        $sum,
                                         $segments->count()
                                     )
                                 )),
