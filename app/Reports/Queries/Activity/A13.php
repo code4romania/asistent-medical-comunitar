@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Reports\Queries\Activity;
 
 use App\Models\Appointment;
+use App\Models\Report;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -26,11 +27,12 @@ class A13 extends ActivityQuery
         ]);
     }
 
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
             'nurse_id' => 'appointments.user_id',
-            'county_id' => 'users.activity_county_id',
+            'mediator_id' => 'appointments.user_id',
+            'county_id' => static::segmentByCounty($report, 'appointments', 'user_id', 'user_id'),
         ];
     }
 

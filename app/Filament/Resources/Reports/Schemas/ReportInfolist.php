@@ -35,6 +35,10 @@ class ReportInfolist
                                 TextEntry::make('type')
                                     ->label(__('report.column.type')),
 
+                                TextEntry::make('roles')
+                                    ->label(__('report.column.roles'))
+                                    ->visible(fn (Report $record) => $record->user->isAdmin()),
+
                                 TextEntry::make('period')
                                     ->label(__('report.column.period')),
 

@@ -16,7 +16,7 @@ class U07 extends UsersQuery
     public static function query(): Builder
     {
         return User::query()
-            ->onlyNurses()
+            ->onlyNursesAndMediators()
             ->leftJoin('profile_employers', 'profile_employers.user_id', 'users.id')
             ->where('funding', Funding::LOCAL);
     }

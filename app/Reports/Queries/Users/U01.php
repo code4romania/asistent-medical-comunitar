@@ -15,7 +15,7 @@ class U01 extends UsersQuery
     public static function query(): Builder
     {
         return User::query()
-            ->onlyNurses();
+            ->onlyNursesAndMediators();
     }
 
     public static function dateColumn(string $type): string

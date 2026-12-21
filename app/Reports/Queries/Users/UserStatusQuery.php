@@ -13,7 +13,7 @@ abstract class UserStatusQuery extends UsersQuery
     public static function query(): Builder
     {
         return User::query()
-            ->onlyNurses()
+            ->onlyNursesAndMediators()
             ->whereHasActivity(fn (Builder $query) => static::latestBeforeRangeTimeline($query, 'activity_log'));
     }
 
