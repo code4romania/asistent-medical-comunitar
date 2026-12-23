@@ -25,6 +25,11 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Tpetry\QueryExpressions\Function\Aggregate\Max;
+use Tpetry\QueryExpressions\Language\CaseGroup;
+use Tpetry\QueryExpressions\Language\CaseRule;
+use Tpetry\QueryExpressions\Operator\Comparison\Equal;
+use Tpetry\QueryExpressions\Value\Value;
 
 class Intervention extends Model
 {
@@ -180,17 +185,18 @@ class Intervention extends Model
 
     public function scopeWithLastServiceAddedAt(Builder $query): Builder
     {
-        return $query->addSelect([
-            'last_service_added_at' => static::withoutGlobalScopes()
-                ->from('interventions', 'services')
-                ->selectRaw('max(services.created_at)')
-                ->where(
-                    fn (Builder $query) => $query
-                        ->whereColumn('services.id', 'interventions.id')
-                        ->orWhereColumn('services.parent_id', 'interventions.id')
-                )
-                ->where('services.interventionable_type', Relation::getMorphAlias(InterventionableIndividualService::class)),
-        ]);
+        $isIndividualService = new Equal(
+            'interventions.interventionable_type',
+            new Value(Relation::getMorphAlias(InterventionableIndividualService::class))
+        );
+
+        return $query->withAggregate(
+            'interventions as last_service_added_at',
+            new CaseGroup(
+                [new CaseRule('interventions.created_at', $isIndividualService)],
+                new Max('created_at'),
+            ),
+        );
     }
 
     public function scopeWhereInitiatedBy(Builder $query, CaseInitiator $initiator): Builder
