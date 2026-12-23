@@ -6,6 +6,7 @@ namespace App\Reports\Queries\Child;
 
 use App\Enums\CommunityActivity\Campaign;
 use App\Models\CommunityActivity;
+use App\Models\Report;
 use App\Reports\Queries\ReportQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -63,11 +64,12 @@ class C31 extends ReportQuery
         ];
     }
 
-    public static function segmentColumns(): array
+    public static function segmentColumns(Report $report): array
     {
         return [
             'nurse_id' => 'community_activities.nurse_id',
-            'county_id' => 'users.activity_county_id',
+            'mediator_id' => 'community_activities.mediator_id',
+            'county_id' => static::segmentByCounty($report, 'community_activities'),
         ];
     }
 

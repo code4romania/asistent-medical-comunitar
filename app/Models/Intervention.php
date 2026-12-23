@@ -20,10 +20,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Tpetry\QueryExpressions\Function\Aggregate\Max;
+use Tpetry\QueryExpressions\Language\CaseGroup;
+use Tpetry\QueryExpressions\Language\CaseRule;
+use Tpetry\QueryExpressions\Operator\Comparison\Equal;
+use Tpetry\QueryExpressions\Value\Value;
 
 class Intervention extends Model
 {
@@ -49,6 +55,7 @@ class Intervention extends Model
         'integrated' => 'boolean',
         'closed_at' => 'datetime',
         'mediator_has_access' => 'boolean',
+        'last_service_added_at' => 'datetime',
     ];
 
     protected $with = [
@@ -174,6 +181,22 @@ class Intervention extends Model
     public function scopeOnlyPlanned(Builder $query): Builder
     {
         return $query->whereMorphRelation('interventionable', InterventionableIndividualService::class, 'status', Status::PLANNED);
+    }
+
+    public function scopeWithLastServiceAddedAt(Builder $query): Builder
+    {
+        $isIndividualService = new Equal(
+            'interventions.interventionable_type',
+            new Value(Relation::getMorphAlias(InterventionableIndividualService::class))
+        );
+
+        return $query->withAggregate(
+            'interventions as last_service_added_at',
+            new CaseGroup(
+                [new CaseRule('interventions.created_at', $isIndividualService)],
+                new Max('created_at'),
+            ),
+        );
     }
 
     public function scopeWhereInitiatedBy(Builder $query, CaseInitiator $initiator): Builder

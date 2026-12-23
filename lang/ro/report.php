@@ -58,6 +58,7 @@ return [
         'category' => 'Fișă raportare',
         'period' => 'Perioada de raportare',
         'status' => 'Status',
+        'roles' => 'Utilizatori',
         'users' => 'Asistenți medicali comunitari și mediatori sanitari',
         'counties' => 'Județe',
         'total' => 'Total',
@@ -72,6 +73,11 @@ return [
         'finished' => 'Finalizat',
         'failed' => 'Eșuat',
         'pending' => 'În așteptare',
+    ],
+
+    'role' => [
+        'nurse' => 'Asistenți medicali comunitari',
+        'mediator' => 'Mediatori sanitari',
     ],
 
     'standard' => [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Reports\Widgets;
 
+use App\Enums\Report\Role;
 use App\Enums\Report\Standard\Category;
 use App\Enums\Report\Status;
 use App\Enums\Report\Type;
@@ -40,12 +41,17 @@ class ReportsTableWidget extends TableWidget
                 TextColumn::make('type')
                     ->label(__('report.column.type')),
 
+                TextColumn::make('roles')
+                    ->label(__('report.column.roles'))
+                    ->visible(fn () => auth()->user()->isAdmin()),
+
                 TextColumn::make('period')
                     ->label(__('report.column.period')),
 
-                TextColumn::make('category')
+                TextColumn::make('indicators')
                     ->label(__('report.column.category'))
-                    ->description(fn (Report $record): string => $record->indicators->join(', '))
+                    ->description(fn (Report $record): string => $record->category->getLabel(), 'above')
+                    ->limitList(3)
                     ->wrap(),
             ])
             ->filters([
@@ -60,6 +66,20 @@ class ReportsTableWidget extends TableWidget
                 SelectFilter::make('status')
                     ->label(__('report.column.status'))
                     ->options(Status::class),
+
+                SelectFilter::make('roles')
+                    ->label(__('report.column.roles'))
+                    ->options(Role::class)
+                    ->query(function (Builder $query, $livewire, SelectFilter $filter): Builder {
+                        $value = data_get($filter->getState(), 'value');
+
+                        return $query
+                            ->when(
+                                filled($value),
+                                fn (Builder $query): Builder => $query
+                                    ->whereJsonContains($filter->getName(), $value)
+                            );
+                    }),
 
                 DateRangeFilter::make('created_at')
                     ->label(__('report.column.created_at'))
