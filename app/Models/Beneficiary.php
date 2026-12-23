@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -141,20 +140,18 @@ class Beneficiary extends Model
 
     public function scopeWithLastServiceAddedAt(Builder $query): Builder
     {
-        $services = Intervention::query()
-            ->select('interventions.created_at')
-            ->whereColumn('interventions.beneficiary_id', 'beneficiaries.id')
-            ->onlyIndividualServices()
-            ->unionAll(
-                OcasionalIntervention::query()
-                    ->select('ocasional_interventions.created_at')
-                    ->whereColumn('ocasional_interventions.beneficiary_id', 'beneficiaries.id')
-            );
-
         return $query->addSelect([
-            'last_service_added_at' => DB::query()
-                ->fromSub($services, 'services')
-                ->selectRaw('max(created_at)'),
+            'last_service_added_at' => Intervention::query()
+                ->select('created_at')
+                ->whereColumn('beneficiary_id', 'beneficiaries.id')
+                ->onlyIndividualServices()
+                ->unionAll(
+                    OcasionalIntervention::query()
+                        ->select('created_at')
+                        ->whereColumn('beneficiary_id', 'beneficiaries.id')
+                )
+                ->latest()
+                ->limit(1),
         ]);
     }
 
