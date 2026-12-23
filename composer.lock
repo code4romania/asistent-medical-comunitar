@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4752e7b1a84084745cc8b0ae3311955c",
+    "content-hash": "714b24f98bf03ddc38aee4fa72b6e344",
     "packages": [
         {
             "name": "aedart/athenaeum-antivirus",
@@ -8213,16 +8213,16 @@
         },
         {
             "name": "spatie/laravel-csp",
-            "version": "3.32.0",
+            "version": "3.33.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-csp.git",
-                "reference": "906267c8f242f43243208236d22c3bebd018c4e2"
+                "reference": "062c50d37e0c25f6a9515f2353632cd6dd53ccec"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-csp/zipball/906267c8f242f43243208236d22c3bebd018c4e2",
-                "reference": "906267c8f242f43243208236d22c3bebd018c4e2",
+                "url": "https://api.github.com/repos/spatie/laravel-csp/zipball/062c50d37e0c25f6a9515f2353632cd6dd53ccec",
+                "reference": "062c50d37e0c25f6a9515f2353632cd6dd53ccec",
                 "shasum": ""
             },
             "require": {
@@ -8287,7 +8287,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-csp/issues",
-                "source": "https://github.com/spatie/laravel-csp/tree/3.32.0"
+                "source": "https://github.com/spatie/laravel-csp/tree/3.33.0"
             },
             "funding": [
                 {
@@ -8295,7 +8295,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-25T20:38:30+00:00"
+            "time": "2026-12-16T09:47:29+00:00"
         },
         {
             "name": "spatie/laravel-medialibrary",

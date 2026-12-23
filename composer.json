@@ -25,7 +25,7 @@
         "saade/filament-fullcalendar": "^5.0",
         "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-activitylog": "^4.12",
-        "spatie/laravel-csp": "^3.32",
+        "spatie/laravel-csp": "^3.33",
         "spatie/laravel-onboard": "^2.6",
         "staudenmeir/belongs-to-through": "^2.18",
         "staudenmeir/laravel-merged-relations": "^1.11",
