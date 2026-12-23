@@ -82,6 +82,7 @@ class Beneficiary extends Model
         'does_not_have_cnp' => 'boolean',
         'does_not_provide_cnp' => 'boolean',
         'has_non_standard_cnp' => 'boolean',
+        'last_service_added_at' => 'datetime',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -135,6 +136,23 @@ class Beneficiary extends Model
     public function scopeOnlyOcasional(Builder $query): Builder
     {
         return $query->where('type', Type::OCASIONAL);
+    }
+
+    public function scopeWithLastServiceAddedAt(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'last_service_added_at' => Intervention::query()
+                ->select('created_at')
+                ->whereColumn('beneficiary_id', 'beneficiaries.id')
+                ->onlyIndividualServices()
+                ->unionAll(
+                    OcasionalIntervention::query()
+                        ->select('created_at')
+                        ->whereColumn('beneficiary_id', 'beneficiaries.id')
+                )
+                ->latest()
+                ->limit(1),
+        ]);
     }
 
     public function getAgeAttribute(): ?int
