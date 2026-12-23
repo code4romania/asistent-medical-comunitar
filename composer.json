@@ -23,7 +23,7 @@
         "maatwebsite/excel": "^4.0",
         "malzariey/filament-daterangepicker-filter": "^5.0",
         "saade/filament-fullcalendar": "^5.0",
-        "sentry/sentry-laravel": "^4.31",
+        "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-csp": "^3.32",
         "spatie/laravel-onboard": "^2.6",
